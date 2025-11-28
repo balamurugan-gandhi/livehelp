@@ -1,0 +1,13 @@
+[14-Jul-2024 11:54:11 America/Chicago] PHP Fatal error:  Unparenthesized `a ? b : c ? d : e` is not supported. Use either `(a ? b : c) ? d : e` or `a ? b : (c ? d : e)` in /home4/thesign/public_html/livehelp/_lib/objects.global.inc.php on line 2799
+[14-Jul-2024 11:54:15 America/Chicago] PHP Fatal error:  Unparenthesized `a ? b : c ? d : e` is not supported. Use either `(a ? b : c) ? d : e` or `a ? b : (c ? d : e)` in /home4/thesign/public_html/livehelp/_lib/objects.global.inc.php on line 2799
+[08-Aug-2025 10:02:38 America/Chicago] PHP Warning:  Undefined array key "HTTP_ACCEPT_LANGUAGE" in /home4/thesign/public_html/livehelp/mobile/index.php on line 11
+[08-Aug-2025 10:02:38 America/Chicago] PHP Warning:  Undefined array key "HTTP_ACCEPT_LANGUAGE" in /home4/thesign/public_html/livehelp/mobile/index.php on line 11
+[08-Aug-2025 13:31:04 America/Chicago] PHP Warning:  Undefined array key "HTTP_ACCEPT_LANGUAGE" in /home4/thesign/public_html/livehelp/mobile/index.php on line 11
+[08-Aug-2025 13:31:04 America/Chicago] PHP Warning:  Undefined array key "HTTP_ACCEPT_LANGUAGE" in /home4/thesign/public_html/livehelp/mobile/index.php on line 11
+[08-Aug-2025 13:31:04 America/Chicago] PHP Warning:  Undefined array key "HTTP_ACCEPT_LANGUAGE" in /home4/thesign/public_html/livehelp/mobile/index.php on line 11
+[30-Sep-2025 13:18:38 America/Chicago] PHP Fatal error:  Cannot redeclare VisitorBrowser::$FirstCall in /home4/thesign/public_html/livehelp/_lib/objects.global.users.inc.php on line 2819
+[30-Sep-2025 13:18:48 America/Chicago] PHP Fatal error:  Cannot redeclare VisitorBrowser::$FirstCall in /home4/thesign/public_html/livehelp/_lib/objects.global.users.inc.php on line 2819
+[30-Sep-2025 13:19:02 America/Chicago] PHP Fatal error:  Cannot redeclare VisitorBrowser::$FirstCall in /home4/thesign/public_html/livehelp/_lib/objects.global.users.inc.php on line 2819
+[30-Sep-2025 13:19:03 America/Chicago] PHP Fatal error:  Cannot redeclare VisitorBrowser::$FirstCall in /home4/thesign/public_html/livehelp/_lib/objects.global.users.inc.php on line 2819
+[30-Sep-2025 13:19:03 America/Chicago] PHP Fatal error:  Cannot redeclare VisitorBrowser::$FirstCall in /home4/thesign/public_html/livehelp/_lib/objects.global.users.inc.php on line 2819
+[30-Sep-2025 13:19:03 America/Chicago] PHP Fatal error:  Cannot redeclare VisitorBrowser::$FirstCall in /home4/thesign/public_html/livehelp/_lib/objects.global.users.inc.php on line 2819
