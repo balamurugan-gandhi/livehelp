@@ -377,13 +377,13 @@ class MailSystem
 
                                 $downConvert = false;
                                 if ($html) {
-                                    MailSystem::SetEmailPartValue($temail->BodyHTML, $content, $charset, true, $downConvert);
+                                    MailSystem::SetEmailPartValue($temail->BodyHTML, $content, $charset, true);
                                     $content = MailSystem::DownConvertHTML($content);
                                     $downConvert = true;
                                 }
 
                                 if ((!$html || empty($temail->Body)) && !empty($content)) {
-                                    MailSystem::SetEmailPartValue($temail->Body, $content, $charset, $html, $downConvert);
+                                    MailSystem::SetEmailPartValue($temail->Body, $content, $charset, $html);
                                 }
                             } else {
                                 // attachments

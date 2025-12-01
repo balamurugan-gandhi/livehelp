@@ -26,7 +26,7 @@ function processUpdateReport()
                 $report = new StatisticMonth($parts[0], $parts[1], 0, 0, 0);
             else
                 $report = new StatisticDay($parts[0], $parts[1], $parts[2], 0, 0);
-            $report->Update(!empty($_POST[POST_INTERN_PROCESS_UPDATE_REPORT . "_vb_" . $count]));
+            $report->Update();
             $count++;
         }
     }
@@ -489,10 +489,12 @@ function processTicketActions($count = 0)
 
             if ($TicketSub->Channel >= 6 && !empty($TicketSub->ChannelId)) {
                 $twchannel = SocialMediaChannel::GetChannelById($TicketSub->ChannelId);
-                if ($TicketSub->Channel == 7 && $twchannel->StreamType == 1)
-                    $TicketSub->Messages[0]->Text = $twchannel->AddScreenName($TicketSub->Messages[0]->Text, $_POST[POST_INTERN_PROCESS_TICKET_ACTIONS . "_" . $count . "_vd_2"]);
-                else if ($TicketSub->Channel == 6)
-                    $TicketSub->Messages[0]->Email = $twchannel->PageId;
+                if ($twchannel !== null && isset($TicketSub->Messages[0])) {
+                    if ($TicketSub->Channel == 7 && $twchannel->StreamType == 1)
+                        $TicketSub->Messages[0]->Text = $twchannel->AddScreenName($TicketSub->Messages[0]->Text, $_POST[POST_INTERN_PROCESS_TICKET_ACTIONS . "_" . $count . "_vd_2"]);
+                    else if ($TicketSub->Channel == 6)
+                        $TicketSub->Messages[0]->Email = $twchannel->PageId;
+                }
             }
 
             $TicketSub->Messages[0]->Subject = $_POST[POST_INTERN_PROCESS_TICKET_ACTIONS . "_" . $count . "_vd_5"];
@@ -559,7 +561,7 @@ function processTicketActions($count = 0)
         } else if ($type == "LinkTicket") {
             $TicketSub = new Ticket($_POST[POST_INTERN_PROCESS_TICKET_ACTIONS . "_" . $count . "_vd_1"], "");
             $TicketHost = new Ticket($_POST[POST_INTERN_PROCESS_TICKET_ACTIONS . "_" . $count . "_vd_0"], "");
-            $TicketHost->LinkTicket($TicketSub->Id, getId(32));
+            $TicketHost->LinkTicket($TicketSub->Id);
             $TicketSub->SetLastUpdate(time());
             $updateRequiredTickets = true;
         } else if ($type == "EditMessage") {
@@ -866,7 +868,7 @@ function processChatActions()
             else if ($type == "AcceptChat")
                 $chat->InternalActivate(CALLER_SYSTEM_ID);
             else if ($type == "CloseChat")
-                $chat->InternalClose(CALLER_SYSTEM_ID);
+                $chat->InternalClose();
             else if ($type == "TakeChat")
                 $chat->TakeChat($_POST[POST_INTERN_PROCESS_CHAT_ACTION . "_" . $count . "_ve_1"], $_POST[POST_INTERN_PROCESS_CHAT_ACTION . "_" . $count . "_ve_0"], $_POST[POST_INTERN_PROCESS_CHAT_ACTION . "_" . $count . "_ve_2"]);
             else if ($type == "DeclineChat")

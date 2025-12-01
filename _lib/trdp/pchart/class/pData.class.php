@@ -810,7 +810,7 @@ function loadPalette($FileName,$Overwrite=FALSE)
   {
     $Abscissa = $this->Data["Abscissa"];
 
-    $SelectedSeries = "";
+    $SelectedSeries = array();
     $MaxVal = 0;
     foreach ($this->Data["Axis"] as $AxisID => $Axis) {
       if ($UnitChange != NULL) {

@@ -205,7 +205,7 @@ class OperatorRequest
 
         $xml .= $sxml;
         $xml .= "<translations>\r\n";
-        $files = IOStruct::ReadDirectory(PATH_LOCALIZATION, "index", true);
+        $files = IOStruct::ReadDirectory(PATH_LOCALIZATION, "index");
         foreach ($files as $translation) {
             if (strpos($translation, ".bak.") === false && strpos($translation, "lang") === false && Str::EndsWith($translation, ".php")) {
                 $parts = explode(".", $translation);
@@ -579,7 +579,7 @@ class InternalXMLBuilder
                         $this->XMLGroups .= "<f key=\"" . base64_encode("c_smc") . "\">\r\n";
                         if (!empty(Server::$Configuration->Database["gl_sm"]) && is_array(Server::$Configuration->Database["gl_sm"]))
                             foreach (Server::$Configuration->Database["gl_sm"] as $channel)
-                                if ($channel->GroupId == $sysId)
+                                if (is_object($channel) && $channel->GroupId == $sysId)
                                     $this->XMLGroups .= $channel->GetXML();
                         $this->XMLGroups .= "</f>\r\n";
                     } else

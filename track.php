@@ -43,7 +43,7 @@ if (isset($_GET["ooca"])) {
 }
 
 if (isset($_GET["oica"])) {
-    Cookie::Remove("no_cookie", 1);
+    Cookie::Remove("no_cookie");
 }
 
 if (isset($_GET["ntca"])) {
@@ -263,7 +263,7 @@ if (isset($_GET[GET_TRACK_OUTPUT_TYPE]) && $_GET[GET_TRACK_OUTPUT_TYPE] == "jcrp
         VisitorMonitoring::$Browser->LastActive = time();
         VisitorMonitoring::$Browser->VisitId = VisitorMonitoring::$Visitor->VisitId;
 
-        $parameters = Communication::GetTargetParameters(false);
+        $parameters = Communication::GetTargetParameters();
         VisitorMonitoring::$Browser->OverlayContainer = !empty($_GET["ovlc"]);
 
         if (VisitorMonitoring::$CreateUserObject) {
