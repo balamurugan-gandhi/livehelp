@@ -47,7 +47,7 @@ class ServerManager
         }
     }
 
-    static function ValidateDatabase(&$_updateRequired, $_intense = false, &$_databaseVersion)
+    static function ValidateDatabase(&$_updateRequired, &$_databaseVersion, $_intense = false)
     {
         if (DBManager::$Connected) {
             $_host = Server::$Configuration->File["gl_db_host"];

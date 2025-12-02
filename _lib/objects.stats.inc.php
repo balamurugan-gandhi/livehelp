@@ -336,7 +336,7 @@ class StatisticMonth extends StatisticPeriod
     public $StartTime;
     public $EndTime;
 
-	function __construct($_year, $_month, $_day, $_aggregated, $_microtime)
+    function __construct($_year, $_month, $_day, $_aggregated, $_microtime)
     {
         parent::__construct($_year, $_month, $_day, $_aggregated, $_microtime);
         $this->DayCount = date("t", strtotime($_year . "-" . $_month . "-01"));
@@ -731,7 +731,7 @@ class StatisticDay extends StatisticPeriod
             if ($this->ChatPagesHour > 0 || $this->VisitorsUniqueHour > 0 || $this->PageImpressionsHour > 0 || $this->VisitorsRecurringHour > 0 || $this->VisitorBouncesHour > 0 || $this->FromSearchEngineHour > 0 || $this->FromReferrerHour > 0 || $this->ConversionsHour > 0 || $this->DeviceTabletHour > 0 || $this->DeviceMobileHour > 0)
                 DBManager::Execute(true, "INSERT IGNORE INTO `" . DB_PREFIX . DATABASE_STATS_AGGS_VISITORS . "` (`year`,`month`,`day`,`hour`,`visitors_unique`,`page_impressions`,`visitors_recurring`,`bounces`,`conversions`,`search_engine`,`from_referrer`,`browser_instances`,`js`,`on_chat_page`,`device_tablet`,`device_mobile`) VALUES (" . $this->GetSQLDateValues() . ",'" . DBManager::RealEscape($i) . "','" . DBManager::RealEscape($this->VisitorsUniqueHour) . "','" . DBManager::RealEscape($this->PageImpressionsHour) . "','" . DBManager::RealEscape($this->VisitorsRecurringHour) . "','" . DBManager::RealEscape($this->VisitorBouncesHour) . "','" . DBManager::RealEscape($this->ConversionsHour) . "','" . DBManager::RealEscape($this->FromSearchEngineHour) . "','" . DBManager::RealEscape($this->FromReferrerHour) . "','" . DBManager::RealEscape($this->BrowserInstancesHour) . "','" . DBManager::RealEscape($this->JavascriptHour) . "','" . DBManager::RealEscape($this->ChatPagesHour) . "','" . DBManager::RealEscape($this->DeviceTabletHour) . "','" . DBManager::RealEscape($this->DeviceMobileHour) . "');");
         }
-        $endOfAggregatedDay = min(time(),mktime(23, 59, 59, $this->Month, $this->Day, $this->Year));
+        $endOfAggregatedDay = min(time(), mktime(23, 59, 59, $this->Month, $this->Day, $this->Year));
         $row = DBManager::FetchArray(DBManager::Execute(true, "SELECT AVG(IF(`closed` > 0, `closed`, " . $endOfAggregatedDay . ")-`entrance`) as `avgs`,COUNT(`id`) as `cv` FROM `" . DB_PREFIX . DATABASE_VISITORS . "` WHERE `entrance`>=" . DBManager::RealEscape($this->Delimiters[0]) . " AND `entrance`<=" . DBManager::RealEscape($this->Delimiters[1]) . ";"));
         $this->AVGTimeOnSiteTotal = (!empty($row["avgs"])) ? round($row["avgs"], 4) : 0;
         $this->VisitorsTotal = $row["cv"];
@@ -998,12 +998,11 @@ class StatisticDay extends StatisticPeriod
 
         $results = DBManager::Execute(true, "SELECT * FROM `" . DB_PREFIX . DATABASE_TICKET_EMAILS . "` WHERE `created`>=" . DBManager::RealEscape($this->Delimiters[0]) . "  AND `created`<=" . DBManager::RealEscape($this->Delimiters[1]) . ";");
 
-        while($row = DBManager::FetchArray($results))
-        {
-            $this->PrepareTicketHourArray($values,$row["group_id"],date("G",$row["created"]));
-            $values[$row["group_id"]][date("G",$row["created"])]["email_in"] +=1;
-            if($row["deleted"] == 2)
-                $values[$row["group_id"]][date("G",$row["created"])]["email_converted"] +=1;
+        while ($row = DBManager::FetchArray($results)) {
+            $this->PrepareTicketHourArray($values, $row["group_id"], date("G", $row["created"]));
+            $values[$row["group_id"]][date("G", $row["created"])]["email_in"] += 1;
+            if ($row["deleted"] == 2)
+                $values[$row["group_id"]][date("G", $row["created"])]["email_converted"] += 1;
         }
 
         DBManager::Execute(true, "DELETE FROM `" . DB_PREFIX . DATABASE_STATS_AGGS_TICKETS . "` WHERE " . $this->GetDateMatch() . ";");
@@ -1061,25 +1060,21 @@ class StatisticDay extends StatisticPeriod
         $currentFeedback = "";
         $up = false;
 
-        while($row = DBManager::FetchArray($result))
-        {
+        while ($row = DBManager::FetchArray($result)) {
             if ($currentFeedback != $row["id"])
                 $up = true;
 
-            foreach($values as $typekey => $x)
-            {
-                if(empty($values[$typekey][$row[$typekey]]))
-                {
+            foreach ($values as $typekey => $x) {
+                if (empty($values[$typekey][$row[$typekey]])) {
                     $values[$typekey][$row[$typekey]] = FeedbackCriteria::GetStatArray();
                     $values[$typekey][$row[$typekey]]["amount"] = 0;
                 }
 
-                if(isset($values[$typekey][$row[$typekey]][$row["cid"]]))
-                {
+                if (isset($values[$typekey][$row[$typekey]][$row["cid"]])) {
                     $values[$typekey][$row[$typekey]][$row["cid"]] += $row["value"];
                 }
 
-                if($up)
+                if ($up)
                     $values[$typekey][$row[$typekey]]["amount"]++;
             }
             $currentFeedback = $row["id"];
@@ -1089,8 +1084,7 @@ class StatisticDay extends StatisticPeriod
         DBManager::Execute(true, "DELETE FROM `" . DB_PREFIX . DATABASE_STATS_AGGS_FEEDBACKS . "` WHERE" . $this->GetDateMatch() . ";");
 
         foreach ($values as $tarray)
-            foreach ($tarray as $elementid => $cvalues)
-            {
+            foreach ($tarray as $elementid => $cvalues) {
                 $gid = (isset(Server::$Groups[$elementid])) ? $elementid : "";
                 $uid = (isset(Server::$Operators[$elementid])) ? $elementid : "";
 
@@ -1283,7 +1277,7 @@ class StatisticDay extends StatisticPeriod
 
     function AggregateDurations()
     {
-        $endOfAggregatedDay = min(time(),mktime(23, 59, 59, $this->Month, $this->Day, $this->Year));
+        $endOfAggregatedDay = min(time(), mktime(23, 59, 59, $this->Month, $this->Day, $this->Year));
         $result = DBManager::Execute(true, "SELECT
 		(SELECT count((id)) FROM `" . DB_PREFIX . DATABASE_VISITORS . "` WHERE (IF(`closed`>0,`closed`," . $endOfAggregatedDay . ")-`entrance`)>=3600 AND `" . DB_PREFIX . DATABASE_VISITORS . "`.`entrance`>=" . DBManager::RealEscape($this->Delimiters[0]) . " AND `" . DB_PREFIX . DATABASE_VISITORS . "`.`entrance`<=" . DBManager::RealEscape($this->Delimiters[1]) . ") as `A7`,
 		(SELECT count((id)) FROM `" . DB_PREFIX . DATABASE_VISITORS . "` WHERE (IF(`closed`>0,`closed`," . $endOfAggregatedDay . ")-`entrance`)<3600 AND (IF(`closed`>0,`closed`," . $endOfAggregatedDay . ")-`entrance`)>=1800 AND `" . DB_PREFIX . DATABASE_VISITORS . "`.`entrance`>=" . DBManager::RealEscape($this->Delimiters[0]) . " AND `" . DB_PREFIX . DATABASE_VISITORS . "`.`entrance`<=" . DBManager::RealEscape($this->Delimiters[1]) . ") as `A6`,
@@ -1412,9 +1406,12 @@ class StatisticPeriod
 
     function GetDateMatch($_year = true, $_month = true, $_day = true, $_sql = "")
     {
-        if ($_day) $_sql .= " `day`='" . DBManager::RealEscape(($this->Type == STATISTIC_PERIOD_TYPE_DAY) ? $this->Day : 0) . "'";
-        if ($_month) $_sql .= ((!empty($_sql)) ? " AND" : "") . " `month`='" . DBManager::RealEscape(($this->Type != STATISTIC_PERIOD_TYPE_YEAR) ? $this->Month : 0) . "'";
-        if ($_year) $_sql .= ((!empty($_sql)) ? " AND" : "") . " `year`='" . DBManager::RealEscape($this->Year) . "'";
+        if ($_day)
+            $_sql .= " `day`='" . DBManager::RealEscape(($this->Type == STATISTIC_PERIOD_TYPE_DAY) ? $this->Day : 0) . "'";
+        if ($_month)
+            $_sql .= ((!empty($_sql)) ? " AND" : "") . " `month`='" . DBManager::RealEscape(($this->Type != STATISTIC_PERIOD_TYPE_YEAR) ? $this->Month : 0) . "'";
+        if ($_year)
+            $_sql .= ((!empty($_sql)) ? " AND" : "") . " `year`='" . DBManager::RealEscape($this->Year) . "'";
         return $_sql;
     }
 
@@ -1441,10 +1438,10 @@ class StatisticPeriod
 
             $resultc = DBManager::Execute(true, "SELECT SUM(`amount`) AS `csam`,SUM(`multi`) AS `csmu`,SUM(`declined`) AS `csde`,SUM(`accepted`) AS `csac` FROM `" . DB_PREFIX . DATABASE_STATS_AGGS_CHATS . "` WHERE" . $this->GetNoneAggregatedDateMatch() . " AND `group_id`!='';");
             if ($rowc = DBManager::FetchArray($resultc)) {
-                $this->ChatsTotal = abs($rowc["csam"]);
-                $this->ChatsDeclinedTotal = abs($rowc["csde"]);
-                $this->ChatsAcceptedTotal = abs($rowc["csac"]);
-                $this->ChatsMissedTotal = abs(($rowc["csam"]) - ($rowc["csde"] + $rowc["csac"]));
+                $this->ChatsTotal = abs((int) $rowc["csam"]);
+                $this->ChatsDeclinedTotal = abs((int) $rowc["csde"]);
+                $this->ChatsAcceptedTotal = abs((int) $rowc["csac"]);
+                $this->ChatsMissedTotal = abs(((int) $rowc["csam"]) - ((int) $rowc["csde"] + (int) $rowc["csac"]));
             }
 
             $resultc = DBManager::Execute(true, "SELECT avg_duration,avg_waiting_time,amount FROM `" . DB_PREFIX . DATABASE_STATS_AGGS_CHATS . "` WHERE" . $this->GetNoneAggregatedDateMatch() . " AND `group_id`!='';");
@@ -1625,7 +1622,7 @@ class StatisticPeriod
         $html = str_replace("<!--quick_value_51-->", Num::Divide((100 * $this->ConversionsTotal), $this->VisitorsUnique, StatisticProvider::$RoundPrecision), $html);
         $html = str_replace("<!--quick_value_52-->", "const", $html);
         $html = str_replace("<!--quick_value_53-->", number_format($this->ConversionsTotal, 0, ".", "."), $html);
-        $html = str_replace("<!--quick_value_tickets-->", number_format($this->TicketsTotal, 0, ".", "."), $html);
+        $html = str_replace("<!--quick_value_tickets-->", number_format((float) $this->TicketsTotal, 0, ".", "."), $html);
         $html = str_replace("<!--quick_value_ticket_response_time-->", $this->FormatTimespan($this->AVGTicketResponseTime), $html);
         $html = str_replace("<!--quick_value_ticket_resolve_time-->", $this->FormatTimespan($this->AVGTicketResolveTime), $html);
         $html = str_replace("<!--status-->", ($this->Closed) ? "<!--lang_stats_status_closed-->" : "<!--lang_stats_status_open-->", $html);
@@ -1909,15 +1906,14 @@ class StatisticPeriod
 
         $ff = "";
         $char = "a";
-        for($i=0;$i<9;$i++)
-        {
-            $ff .= "SUM(`c".$char."`) AS `tc".$i."`,";
+        for ($i = 0; $i < 9; $i++) {
+            $ff .= "SUM(`c" . $char . "`) AS `tc" . $i . "`,";
             $char++;
         }
 
         // SUM(`ca`) AS `tc0`,SUM(`cb`) AS `tc1`,SUM(`cc`) AS `tc2`,SUM(`cd`) AS `tc3`
 
-        $result = DBManager::Execute(true, "SELECT `operator_id`,SUM(`amount`) AS `totalop`,".$ff."(SELECT SUM(`amount`) FROM `" . DB_PREFIX . DATABASE_STATS_AGGS_FEEDBACKS . "` WHERE" . $this->GetNoneAggregatedDateMatch() . " AND `operator_id`!= '') AS `totalall` FROM `" . DB_PREFIX . DATABASE_STATS_AGGS_FEEDBACKS . "` WHERE" . $this->GetNoneAggregatedDateMatch() . " AND `operator_id`!= '' GROUP BY `operator_id`;");
+        $result = DBManager::Execute(true, "SELECT `operator_id`,SUM(`amount`) AS `totalop`," . $ff . "(SELECT SUM(`amount`) FROM `" . DB_PREFIX . DATABASE_STATS_AGGS_FEEDBACKS . "` WHERE" . $this->GetNoneAggregatedDateMatch() . " AND `operator_id`!= '') AS `totalall` FROM `" . DB_PREFIX . DATABASE_STATS_AGGS_FEEDBACKS . "` WHERE" . $this->GetNoneAggregatedDateMatch() . " AND `operator_id`!= '' GROUP BY `operator_id`;");
         while ($row = DBManager::FetchArray($result)) {
             if (isset(Server::$Operators[$row["operator_id"]])) {
                 $gindex = $this->GetGraphOperatorIndex(Server::$Operators[$row["operator_id"]]);
@@ -2013,13 +2009,12 @@ class StatisticPeriod
 
         $ff = "";
         $char = "a";
-        for($i=0;$i<9;$i++)
-        {
-            $ff .= "SUM(`c".$char."`) AS `tc".$i."`,";
+        for ($i = 0; $i < 9; $i++) {
+            $ff .= "SUM(`c" . $char . "`) AS `tc" . $i . "`,";
             $char++;
         }
 
-        $result = DBManager::Execute(true, "SELECT `group_id`,SUM(`amount`) AS `totalgroup`,".$ff."(SELECT SUM(`amount`) FROM `" . DB_PREFIX . DATABASE_STATS_AGGS_FEEDBACKS . "` WHERE" . $this->GetNoneAggregatedDateMatch() . " AND `group_id`!= '') AS `totalall` FROM `" . DB_PREFIX . DATABASE_STATS_AGGS_FEEDBACKS . "` WHERE" . $this->GetNoneAggregatedDateMatch() . " AND `group_id`!= '' GROUP BY `group_id`;");
+        $result = DBManager::Execute(true, "SELECT `group_id`,SUM(`amount`) AS `totalgroup`," . $ff . "(SELECT SUM(`amount`) FROM `" . DB_PREFIX . DATABASE_STATS_AGGS_FEEDBACKS . "` WHERE" . $this->GetNoneAggregatedDateMatch() . " AND `group_id`!= '') AS `totalall` FROM `" . DB_PREFIX . DATABASE_STATS_AGGS_FEEDBACKS . "` WHERE" . $this->GetNoneAggregatedDateMatch() . " AND `group_id`!= '' GROUP BY `group_id`;");
         while ($row = DBManager::FetchArray($result)) {
             if (isset(Server::$Groups[$row["group_id"]])) {
                 $graphData[$row["group_id"]] = array();
@@ -2592,7 +2587,7 @@ class StatisticPeriod
                 $html = str_replace("<!--rel_floor_amount-->", 100 - Num::Divide((100 * $value), $total, false, true), $html);
             else
                 $html = str_replace("<!--rel_floor_amount-->", 100, $html);
-            $html = str_replace("<!--abs_amount-->",number_format($value ?? 0, 0, ".", "."),$html);
+            $html = str_replace("<!--abs_amount-->", number_format($value ?? 0, 0, ".", "."), $html);
             $html = str_replace("<!--count-->", date("m", mktime(0, 0, 0, $month->Month, 1, $month->Year)) . "/" . $month->Year, $html);
         }
         $html = str_replace("<!--rows-->", $html, IOStruct::GetFile(TEMPLATE_HTML_STATS_SPAN_TABLE));
@@ -3393,7 +3388,7 @@ class StatisticPeriod
         $mailbox = Mailbox::GetDefaultOutgoing();
 
         if ($mailbox != null)
-            Communication::SendEmail($mailbox, $email, "", "", $mailbox->Email, "", "", $subject . " (" . $date . ")", false, Array($tempfile => str_replace("-", "_", $date) . ".html"));
+            Communication::SendEmail($mailbox, $email, "", "", $mailbox->Email, "", "", $subject . " (" . $date . ")", false, array($tempfile => str_replace("-", "_", $date) . ".html"));
         else
             Logging::ErrorLog("No -default- email account to send reports to mail account.");
 

@@ -1718,7 +1718,8 @@ class Communication
 
             $tData[$i] = str_replace(array("%fullname%", "%efullname%"), $row["fullname"], $tData[$i]);
             $tData[$i] = str_replace(array("%email%", "%eemail%"), $row["email"], $tData[$i]);
-            $tData[$i] = str_replace("%rating%", Feedback::GetRatingAVG($row["chat_id"]), $tData[$i]);
+            //$tData[$i] = str_replace("%rating%", "", $tData[$i]);
+
             $subject = $row["subject"];
             $customs = @unserialize($row["customs"]);
             $fakeSender = "";
@@ -1733,6 +1734,8 @@ class Communication
                 }
             $tData[$i] = Server::Replace($tData[$i]);
             $tData[$i] = Mailbox::FinalizeDataBlock($tData[$i], $i == 1);
+            $tData[$i] = str_ireplace(array("Would you like to give feedback?", "Do you like to rate our CSR?", "How do you rate our CSR?"), "", $tData[$i]);
+            $tData[$i] = preg_replace('/https?:\/\/[^\s]*feedback\.php[^\s]*/i', '', $tData[$i]);
         }
 
         $mailbox = null;
@@ -2812,7 +2815,7 @@ class Chat extends BaseObject
 
             $tsData[$i] = Server::Replace($tsData[$i], true, false, false);
             if (!empty($filter->PlainText)) {
-                $tText = (($i == 0) ? $filter->PlainText : nl2br(htmlentities($filter->PlainText, ENT_QUOTES, "UTF-8"))) . "<!--lz_ref_link-->";
+                $tText = (($i == 0) ? $filter->PlainText : nl2br(htmlentities($filter->PlainText, ENT_QUOTES, "UTF-8")));
                 $tsData[$i] = str_replace("%localdate%", date("r", $filter->FirstPost), $tsData[$i]);
                 if (strpos($tsData[$i], "%transcript%") === false && strpos($tsData[$i], "%mailtext%") === false)
                     $tsData[$i] .= $tText;
@@ -2826,7 +2829,7 @@ class Chat extends BaseObject
             $tsData[$i] = str_replace("%company_logo_url%", Server::$Configuration->File["gl_cali"], $tsData[$i]);
             $tsData[$i] = str_replace(array("%email%", "%eemail%"), $udEmail, $tsData[$i]);
             $tsData[$i] = str_replace(array("%fullname%", "%efullname%"), $udFullname, $tsData[$i]);
-            $tsData[$i] = str_replace("%rating%", Feedback::GetRatingAVG($_chatId), $tsData[$i]);
+            //$tsData[$i] = str_replace("%rating%", "", $tsData[$i]);
 
             if (isset(Server::$Groups[$_groupId]))
                 $tsData[$i] = Server::$Groups[$_groupId]->TextReplace($tsData[$i], $row["iso_language"]);
@@ -2837,7 +2840,7 @@ class Chat extends BaseObject
 
         $name = (!empty($udFullname)) ? ",`fullname`='" . DBManager::RealEscape($udFullname) . "'" : "";
 
-        DBManager::Execute(true, "UPDATE `" . DB_PREFIX . DATABASE_CHAT_ARCHIVE . "` SET `external_id`='" . DBManager::RealEscape($_externalId) . "',`closed`='" . DBManager::RealEscape(time()) . "'" . $name . ",`internal_id`='" . DBManager::RealEscape($_internalId) . "',`group_id`='" . DBManager::RealEscape($_groupId) . "',`html`='" . DBManager::RealEscape($filter->HTML) . "',`plaintext`='" . DBManager::RealEscape($filter->PlainText) . "',`transcript_text`='" . DBManager::RealEscape($tsData[0]) . "',`transcript_html`='" . DBManager::RealEscape($tsData[1]) . "',`fullname`='" . DBManager::RealEscape($udFullname) . "',`email`='" . DBManager::RealEscape($udEmail) . "',`company`='" . DBManager::RealEscape($udCompany) . "',`phone`='" . DBManager::RealEscape($udPhone) . "',`host`='" . DBManager::RealEscape($_host) . "',`ip`='" . DBManager::RealEscape($_ip) . "',`gzip`=0,`wait`='" . DBManager::RealEscape($_waitingtime) . "',`duration`='" . DBManager::RealEscape($_duration) . "',`accepted`='" . DBManager::RealEscape($_startResult) . "',`ended`='" . DBManager::RealEscape($_endResult) . "',`customs`='" . DBManager::RealEscape(serialize($_userData->FormatChatArchiveArray())) . "',`transcript_sent`='" . DBManager::RealEscape(((((empty(Server::$Configuration->File["gl_soct"]) && empty(Server::$Configuration->File["gl_scct"]) && empty(Server::$Configuration->File["gl_scto"]) && empty(Server::$Configuration->File["gl_sctg"])) || empty($tsData) || $filter->ElementCount < 1 || $_transcriptSent)) ? "1" : "0")) . "',`question`='" . DBManager::RealEscape($udQuestion) . "' WHERE `chat_id`='" . DBManager::RealEscape($_chatId) . "' AND `closed`=0 LIMIT 1;");
+        DBManager::Execute(true, "UPDATE `" . DB_PREFIX . DATABASE_CHAT_ARCHIVE . "` SET `external_id`='" . DBManager::RealEscape($_externalId) . "',`closed`='" . DBManager::RealEscape(time()) . "'" . $name . ",`internal_id`='" . DBManager::RealEscape($_internalId) . "',`group_id`='" . DBManager::RealEscape($_groupId) . "',`html`='" . DBManager::RealEscape($filter->HTML) . "',`plaintext`='" . DBManager::RealEscape($filter->PlainText) . "',`transcript_text`='" . DBManager::RealEscape($tsData[0]) . "',`transcript_html`='" . DBManager::RealEscape($tsData[1]) . "',`fullname`='" . DBManager::RealEscape($udFullname) . "',`email`='" . DBManager::RealEscape($udEmail) . "',`company`='" . DBManager::RealEscape($udCompany) . "',`phone`='" . DBManager::RealEscape($udPhone) . "',`host`='" . DBManager::RealEscape($_host) . "',`ip`='" . DBManager::RealEscape($_ip) . "',`gzip`=0,`wait`='" . DBManager::RealEscape($_waitingtime) . "',`duration`='" . DBManager::RealEscape($_duration) . "',`accepted`='" . DBManager::RealEscape($_startResult) . "',`ended`='" . DBManager::RealEscape((int) $_endResult) . "',`customs`='" . DBManager::RealEscape(serialize($_userData->FormatChatArchiveArray())) . "',`transcript_sent`='" . DBManager::RealEscape(((((empty(Server::$Configuration->File["gl_soct"]) && empty(Server::$Configuration->File["gl_scct"]) && empty(Server::$Configuration->File["gl_scto"]) && empty(Server::$Configuration->File["gl_sctg"])) || empty($tsData) || $filter->ElementCount < 1 || $_transcriptSent)) ? "1" : "0")) . "',`question`='" . DBManager::RealEscape($udQuestion) . "' WHERE `chat_id`='" . DBManager::RealEscape($_chatId) . "' AND `closed`=0 LIMIT 1;");
         $result = DBManager::Execute(true, "SELECT * FROM `" . DB_PREFIX . DATABASE_TICKET_MESSAGES . "` WHERE `channel_id`='" . DBManager::RealEscape($_chatId) . "';");
         if ($result && $rowc = DBManager::FetchArray($result)) {
             $Ticket = new Ticket($rowc["ticket_id"], true);
@@ -4686,7 +4689,7 @@ class Ticket extends Action
 
         $_text = str_replace("%ticket_hash%", $this->GetHash(true), $_text);
         $_text = str_replace("%domain%", Server::$Configuration->File["gl_site_name"], $_text);
-        $_text = str_replace("%feedback_link%", Feedback::GetLink("tid=" . Encoding::Base64UrlEncode($this->Id)), $_text);
+        $_text = str_replace("%feedback_link%", "", $_text);
         $_text = str_replace("%ticket_history_link%", (LIVEZILLA_URL . "ticket.php?id=" . $this->Id . "&hash=" . $this->GetHash(false) . "&salt=" . $this->Salt), $_text);
         $_text = str_replace("%ticket_hash_nb%", $this->GetHash(false), $_text);
         $_text = str_replace("%ticket_id%", $this->Id, $_text);
@@ -6310,9 +6313,9 @@ class Mailbox
         if ($_remove)
             $_text = str_replace("<!--lz_ref_link-->", "", $_text);
         else if ($_html)
-            $_text = str_replace("<!--lz_ref_link-->", "<br><br>" . parseURL(@Server::$Configuration->File["gl_cpae"]), $_text);
+            $_text = str_replace("<!--lz_ref_link-->", "", $_text); // Removed feedback link
         else
-            $_text = str_replace("<!--lz_ref_link-->", "\r\n\r\n" . @Server::$Configuration->File["gl_cpae"], $_text);
+            $_text = str_replace("<!--lz_ref_link-->", "", $_text); // Removed feedback link
         return $_text;
     }
 
